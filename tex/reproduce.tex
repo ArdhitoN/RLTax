@@ -1,0 +1,11 @@
+\section{Reproducibility}
+
+To ensure the reproducibility of our experiment, we provide detailed instructions for accessing and running the code, as well as accessing the resulting graphs. The following steps outline the process:
+
+\begin{itemize}
+    \item \textbf{Code Availability}: The complete source code for this project is available in the directory \texttt{code/jax\_v2}. This directory contains all necessary scripts, including \texttt{env.py}, \texttt{agent.py}, \texttt{ppo.py}, \texttt{util.py}, \texttt{hyperparameter\_tuning.py}, and \texttt{experiment.py}, adapted from the \texttt{econojax} repository.
+    \item \textbf{Environment Setup}: To run the experiment, ensure you have the required dependencies installed. The project uses JAX for numerical computations and requires a compatible GPU setup. You can install the necessary packages as provided in the \texttt{requirements.txt}.
+    \item \textbf{Hyperparameter Tuning}: Run the hyperparameter tuning script \texttt{hyperparameter\_tuning.py} to optimize the parameters for the experiment. This script will automatically adjust the hyperparameters based on the defined search space.
+    \item \textbf{Running the Experiment}: To execute the experiment, navigate to the \texttt{code} directory and run the shell script \texttt{run.sh}. 
+    \item \textbf{Accessing Results}: Upon completion, the graphs generated during the experiment—including the tax schedule, tax planner reward, mean population utility, individual utilities, and crafting skills—will be available on Weights \& Biases (wandb). Users can access these results by logging into their wandb account, navigating to the project named \texttt{TaxRL}, and viewing the logged metrics and visualizations.
+\end{itemize}

@@ -1,0 +1,60 @@
+\section{Discussion}
+\subsection{Why the Tax Planner Utility is Designed as a Product of Equality and Productivity?}
+Q: Why the tax planner utility  designed as product of  equality and productivity, not in the form of additions or ratio?
+
+
+The tax planner's utility in EconoJax is defined as the product of equality and productivity, i.e., $u_g = \text{Eq}(C_t) \cdot \text{Prod}(C_t)$, where $\text{Eq}(C_t) = \omega (1 - \text{gini}(C_t)) + 1 + \omega$ and $\text{Prod}(C_t) = \sum C_{i,t}$. This multiplicative form, as opposed to an additive form (e.g., $\text{Eq}(C_t) + \text{Prod}(C_t)$) or a ratio (e.g., $\text{Eq}(C_t) / \text{Prod}(C_t)$), was chosen for several reasons.
+
+First, the product form ensures that both equality and productivity must be simultaneously high to achieve a high utility score. An additive form might allow high productivity to compensate for low equality (or vice versa), potentially leading to policies that prioritize one objective at the expense of the other. For example, a policy maximizing productivity might result in extreme inequality, yielding a high additive utility despite poor social outcomes. The product form penalizes such imbalances, as a low value in either term significantly reduces the overall utility, encouraging a balanced optimization approach.
+
+Second, the multiplicative formulation reflects a socio-economic perspective where equality and productivity are interdependent. High productivity often drives economic growth, but if gains are unevenly distributed, social unrest or inefficiency may arise, undermining long-term productivity. Conversely, excessive focus on equality might stifle productivity by reducing incentives for innovation or effort. The product form captures this interdependence, aligning with the goal of sustainable economic systems.
+
+Finally, the product form provides a natural scaling mechanism. Since equality (as $1 - \text{gini}$) is bounded between 0 and 1, and productivity is a positive sum of coin holdings, their product ensures that utility grows with productivity but is moderated by equality, preventing runaway optimization of one metric alone. A ratio, such as $\text{Eq}(C_t) / \text{Prod}(C_t)$, could lead to unstable behavior, as small productivity values might inflate the ratio disproportionately, skewing the agent's focus toward equality at the cost of overall economic output.
+
+% Question 2: Non-Progressive Tax Policy and Reward Alignment
+\subsection{Non-Progressive Tax Policy: Causes and Alignment with Socio-Economic Goals}
+Q: It says that the resulting tax policy is not progressive, unlike most real-world tax systems. Why is that happened? Given that, do you think the reward formulation for the tax planner agent sufficiently aligns with realistic socio-economic goals, what modifications would you suggest to modify the agent toward socially desirable policies?
+
+The experiment revealed that the learned tax policy is not progressive, unlike most real-world tax systems, with the highest rate occurring in the second-lowest income bracket (Bracket 2) and a dip in Bracket 3. This outcome can be attributed to several factors inherent in the simulation design and reward formulation.
+
+First, the tax planner's objective—maximizing the product of equality and productivity—does not explicitly enforce progressivity. A progressive tax system, where rates increase with income, is often designed to address fairness and reduce income inequality in real-world contexts. However, in this simulation, the agent prioritizes the equality-productivity trade-off without a fairness constraint. The high tax rate in Bracket 2 likely serves to redistribute wealth from lower-middle income agents, who may hold a significant portion of the population's coins, to achieve greater equality across all agents. The dip in Bracket 3 might incentivize middle-income agents to maintain productivity, while higher rates in Brackets 4 and 5 extract contributions from wealthier agents, balancing the overall welfare metric.
+
+Second, the simplicity of the simulated economy—four agents and two resources—may limit the emergence of realistic income distributions. In a small population, income disparities might not follow the patterns seen in larger economies, where progressive taxation is more effective. The agent's learned policy reflects the specific dynamics of this small-scale environment, where a non-monotonic tax schedule better optimizes the defined utility.
+
+Given this outcome, the reward formulation may not fully align with realistic socio-economic goals, particularly those emphasizing fairness and social equity. While the product of equality and productivity encourages balance, it lacks a mechanism to prioritize progressive taxation, which is often a cornerstone of equitable policy design. To modify the agent toward socially desirable policies, we suggest the following adjustments:
+
+\begin{itemize}
+    \item \textbf{Incorporate a Fairness Penalty}: Introduce a term in the reward function that penalizes non-progressive tax structures. For instance, a penalty could be applied if the tax rate in a higher bracket is lower than in a lower bracket, i.e., adding a term like $-\lambda \sum_{i=1}^{b-1} \max(0, \text{tax\_rate}_i - \text{tax\_rate}_{i+1})$, where $\lambda$ is a weighting factor and $b$ is the number of brackets.
+    \item \textbf{Adjust Equality Weighting}: The current equality metric, $\text{Eq}(C_t) = \omega (1 - \text{gini}(C_t)) + 1 + \omega$, weights equality and productivity equally when $\omega = 1$. Increasing $\omega$ could emphasize equality, potentially encouraging more progressive taxation, though this might reduce productivity.
+    \item \textbf{Add a Social Equity Objective}: Include an additional objective, such as minimizing the variance in post-tax utilities among agents, to ensure that the tax policy does not disproportionately burden any income group, aligning with societal norms of fairness.
+\end{itemize}
+
+These modifications would better align the tax planner's behavior with real-world socio-economic goals, ensuring that learned policies are both effective and equitable.
+
+% Question 3: Evaluating Agents with Different Skills
+\subsection{Evaluating Agents with Different Skills in a Multi-Agent Environment}
+Q: In this multi agent environment ini, how to evaluate  agent with different skill (e.g., crafting vs gathering)?
+
+In the EconoJax multi-agent environment, 
+agents possess different skills—such as crafting and gathering—that influence their ability to generate utility through various actions. 
+Evaluating these agents requires a nuanced approach that accounts for their skill disparities and the resulting behavioral adaptations.
+
+One effective method is to analyze individual utility trajectories, 
+as shown in Figure 4. Agents with higher crafting skills, like Agent 0, 
+achieved utilities around 600 by focusing on crafting actions, which convert resources into coins efficiently. 
+Conversely, Agent 3, with a low crafting skill, also reached a utility around 600, 
+likely by specializing in gathering or trading. 
+This comparison highlights how skill levels shape strategic choices, 
+which can be quantified by tracking action distributions over time (e.g., the proportion of crafting vs. gathering actions per agent).
+
+Another approach is to assess the agents' contributions to overall economic metrics, 
+such as productivity and equality. 
+Agents with high gathering skills might contribute more to productivity by supplying resources to the market, 
+while those with crafting skills might enhance their individual utilities but could exacerbate inequality if their gains are not redistributed effectively. 
+By examining the Gini coefficient and total coin holdings, we can infer how skill differences impact the economy.
+
+To formalize the evaluation, 
+we propose defining a skill-adjusted performance metric. 
+For instance, normalize each agent's utility by their skill level in a given task (e.g., $\text{Utility}_i / \text{Skill}_{\text{craft},i}$ for crafting), 
+allowing comparison of efficiency across agents with different capabilities. 
+This metric would reveal whether agents are leveraging their skills optimally or if the policy network requires adjustments to better accommodate skill diversity.

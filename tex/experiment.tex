@@ -1,0 +1,176 @@
+\section{Experiment}
+
+% Code Structure subsection
+\subsection{Code Structure}
+
+The experiment is implemented using a modular Python codebase adapted from the \texttt{econojax} repository (\url{https://github.com/ponseko/econojax}). The code is organized into six key files, each serving a distinct purpose in the reinforcement learning (RL) pipeline:
+
+\begin{itemize}
+    \item \textbf{env.py}: Defines the \texttt{EconomyEnv} class, which simulates the economic environment. It is initialized with parameters such as the number of agents (\texttt{num\_population}), resources (\texttt{num\_resources}), and skill distributions (\texttt{init\_craft\_skills}, \texttt{init\_gather\_skills}), and supports dynamic government policies via the \texttt{enable\_government} flag.
+    \item \textbf{agent.py}: Contains the RL agent definitions, including policy and value networks. Configurations allow for individual or shared networks across agents.
+    \item \textbf{ppo.py}: Implements the Proximal Policy Optimization (PPO) algorithm. The \texttt{build\_ppo\_trainer} function constructs training and evaluation functions based on \texttt{PpoTrainerParams}, enabling efficient RL training.
+    \item \textbf{util.py}: Provides utility functions, including \texttt{log\_eval\_logs\_to\_wandb} for logging metrics to Weights \& Biases (wandb) and \texttt{get\_pareto\_skill\_dists} for generating Pareto-distributed skill levels for agents.
+    \item \textbf{hyperparameter\_tuning.py}: Manages hyperparameter optimization using Optuna, defining the search space and objective function to maximize social welfare.
+    \item \textbf{experiment.py}: The main script that orchestrates the experiment. 
+\end{itemize}
+
+
+% Hyperparameter Tuning Design subsection
+\subsection{Hyperparameter Tuning Design}
+
+Hyperparameter tuning was performed to optimize the RL agent's performance within the \texttt{EconomyEnv}, 
+targeting the maximization of social welfare, defined as the product of equality and productivity. 
+We utilized Optuna, a hyperparameter optimization framework, to explore the parameter space systematically.
+
+\begin{itemize}
+    \item \textbf{Tuning Process}: The tuning process initiates an Optuna study with the \texttt{direction="maximize"} setting. 
+    It runs multiple trials (default: 3, set by \texttt{--n\_trials}) across different seeds, training and evaluating the PPO agent for each trial.
+    \item \textbf{Hyperparameter Ranges}: The following hyperparameters were tuned, with their search ranges defined in the \texttt{create\_config} function:
+    \begin{itemize}
+        \item Learning Rate: $0.0001$ to $0.001$ (logarithmic scale)
+        \item Clipping Coefficient: $0.15$ to $0.30$
+        \item Value Function Coefficient: $0.15$ to $0.35$
+        \item Entropy Coefficient (Population): $0.075$ to $0.2$
+        \item Entropy Coefficient (Tax-Planner): $0.075$ to $0.2$
+        \item Gamma: $0.99$ to $0.999$
+    \end{itemize}
+    \item \textbf{Optimized Values}: After optimization, the best-performing hyperparameters were determined as:
+    \begin{itemize}
+        \item Gamma: $0.995$
+        \item Learning Rate: $0.00048$
+        \item Clipping Coefficient: $0.23$
+        \item Value Function Coefficient: $0.3$
+        \item Entropy Coefficient (Population): $0.17$
+        \item Entropy Coefficient (Tax-Planner): $0.15$
+    \end{itemize}
+    These values were selected based on their ability to maximize social welfare, as computed in the \texttt{evaluate\_model} function, balancing exploration and exploitation in the PPO algorithm.
+\end{itemize}
+
+The tuning process enhanced the agent's ability to achieve desirable economic outcomes, as demonstrated in the subsequent results.
+
+% Results & Analysis subsection
+\subsection{Results \& Analysis}
+
+This subsection presents the experimental results through five figures, each offering distinct insights into the tax policies, 
+reward progression, utility metrics, and skill distributions in the economic simulation. 
+Below, each figure is analyzed in detail under separate subsubsections, followed by a comprehensive analysis of the findings.
+
+% Subsubsection for Tax Rates Per Bracket
+\subsubsection{Tax Rates Per Bracket}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{fig/tax_schedule.png}
+    \caption{Tax Rates Per Bracket}
+    \label{fig:tax_schedule}
+\end{figure}
+
+Figure 1 displays the tax rates learned by the government agent across five income brackets.
+Unlike many real-world tax systems, which typically follow a progressive structure where rates increase with income, this schedule is not progressive. 
+It shows a non-monotonic pattern, with the highest rate statistically in the second lowest income bracket, and the lowest rate in Bracket 3, 
+and then a rise again in the higher brackets.
+
+This unusual tax structure suggests that the government agent has devised a strategy to optimize social welfare by targeting different income groups in unique ways. 
+The high tax rate in Bracket 2 may serve to redistribute wealth from lower-income agents, potentially induces transfers that benefit the entire population.
+The lower rate in Bracket 3 might encourage middle-income agents to boost productivity, 
+while the elevated rates in Brackets 4 and 5 ensure substantial contributions from higher earners. 
+
+% Subsubsection for Tax Planner Reward
+\subsubsection{Tax Planner Reward}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{fig/equality_productivity.png}
+    \caption{Tax Planner Reward (Equality $\times$ Productivity)}
+    \label{fig:equality_productivity}
+\end{figure}
+
+
+
+Figure 2 illustrates the tax planner's reward, calculated as the product of equality and productivity. 
+The reward begins near zero, exhibits initial fluctuations, and then rises steadily.
+
+This trend reflects the government agent's learning process in adjusting tax policies to maximize social welfare. 
+The early variability likely corresponds to an exploration phase where the agent experiments with different tax configurations. 
+As training advances, the agent identifies a policy that effectively balances equality and productivity, leading to a high and stable reward. 
+This stabilization indicates that the Proximal Policy Optimization (PPO) algorithm has successfully converged on an effective solution 
+in this multi-agent context.
+
+% Subsubsection for Mean Population Utility
+\subsubsection{Mean Population Utility}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{fig/mean_population_utility.png}
+    \caption{Mean Population Utility}
+    \label{fig:mean_population_utility}
+\end{figure}
+
+
+
+Figure 3 depicts the average utility of the population agents, rising smoothly from near zero to about 600. 
+This consistent increase demonstrates the agents' ability to optimize their individual utilities through activities such as resource gathering, crafting, and trading.
+
+The absence of significant fluctuations suggests that the learned policies are both stable and effective, allowing agents to adapt quickly to the economic environment and tax structure. 
+This steady improvement in utility highlights the success of the policy network in enabling the population agents to collectively enhance their welfare over time.
+
+
+
+
+
+% Subsubsection for Individual Utilities
+\subsubsection{Individual Utilities}
+
+
+
+
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{fig/individual_utilities.png}
+    \caption{Individual Utilities}
+    \label{fig:individual_utilities}
+\end{figure}
+
+
+
+
+Figure 4 shows the utility trajectories of four population agents. 
+All agents experience an increase in utility, with final values ranging from approximately near 600. 
+
+These differences in final utilities reflect the influence of individual strategies and skill levels. 
+Agents 0 and 3, potentially benefiting from superior skills or decisions, achieve higher utilities, 
+while Agent 1's lower value may indicate less effective strategies. 
+This variation illustrates how initial conditions and adaptive behaviors shape individual outcomes within the shared policy framework.
+
+
+% Subsubsection for Crafting Skills
+\subsubsection{Crafting Skills}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{fig/skills_crafting.png}
+    \caption{Crafting Skills}
+    \label{fig:skills_crafting}
+\end{figure}
+
+
+
+
+Figure 5 presents the crafting skill levels of the four agents: 
+Initialized using a Pareto distribution, these skills play a critical role in determining each agent's capacity to generate utility through crafting.
+
+The skill disparities partially explain the utility differences in Figure 4. Agent 0, with the highest crafting skill, 
+achieves a top utility of 600, whereas Agent 3, despite a low skill, also reaches high utility, 
+likely by excelling in alternative activities like gathering or trading. 
+This adaptability might indicates a diversified economy where agents leverage their strengths differently.
+
+% Comprehensive Analysis
+The results collectively showcase the power of reinforcement learning in optimizing economic outcomes in a simulated multi-agent environment. 
+The government agent's tax policies, though not progressive, achieve a high social welfare score by balancing equality and productivity. 
+Meanwhile, population agents adapt to these policies and their individual skill profiles, 
+resulting in significant utility gains both collectively and individually.
+
+The non-intuitive tax schedule reveals that optimal policies in complex systems may deviate from traditional expectations, 
+emphasizing the value of data-driven approaches like reinforcement learning. 
+The variation in individual utilities, underscores the impact of initial skill distributions and the agents' ability to specialize.

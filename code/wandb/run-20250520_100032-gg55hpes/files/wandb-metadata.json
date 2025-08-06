@@ -1,0 +1,40 @@
+{
+  "os": "Linux-6.8.0-1029-gcp-x86_64-with-glibc2.35",
+  "python": "CPython 3.11.8",
+  "startedAt": "2025-05-20T10:00:32.127422Z",
+  "program": "-m jax_v2.experiment",
+  "git": {
+    "remote": "https://github.com/rl-tax/rl-tax.git",
+    "commit": "3c4932fcfd58a3877da010cf40fa42081800e0c0"
+  },
+  "email": "ardhitonurhadyansah66@gmail.com",
+  "root": "/home/jovyan/mrl/rl-tax/m2/code",
+  "host": "a36341c5e72e",
+  "executable": "/home/jovyan/mrl/rl-tax/m2/code/venv/bin/python",
+  "cpu_count": 4,
+  "cpu_count_logical": 8,
+  "gpu": "NVIDIA L4",
+  "gpu_count": 1,
+  "disk": {
+    "/": {
+      "total": "103865303040",
+      "used": "52529827840"
+    }
+  },
+  "memory": {
+    "total": "33652183040"
+  },
+  "cpu": {
+    "count": 4,
+    "countLogical": 8
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA L4",
+      "memoryTotal": "24152899584",
+      "cudaCores": 7424,
+      "architecture": "Ada"
+    }
+  ],
+  "cudaVersion": "12.8"
+}

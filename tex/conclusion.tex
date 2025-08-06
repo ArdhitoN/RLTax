@@ -1,0 +1,36 @@
+\section{Conclusion}
+
+This project explored the application of reinforcement learning (RL) to optimize taxation policies within the EconoJax framework, 
+a fast and scalable economic simulation environment. 
+By leveraging the Proximal Policy Optimization (PPO) algorithm, 
+we trained a multi-agent system comprising population agents and a government agent to maximize social welfare, 
+defined as the product of equality and productivity, in a simulated economy.
+
+Our experiments demonstrated that RL can effectively learn complex tax policies that deviate from traditional progressive structures, 
+as evidenced by the non-monotonic tax schedule with rates peaking in the second-lowest income bracket. 
+This policy achieved a high social welfare score, with the tax planner's reward stably increasing, reflecting a successful balance between equality and productivity. 
+Population agents adapted to these policies, achieving significant utility gains—mean population utility reached around 600, 
+while individual utilities ranged from 500-ish to 600-ish, 
+influenced by skill disparities and strategic behaviors such as specialization in gathering, crafting, or trading.
+
+
+However, several limitations warrant consideration. 
+First, the non-progressive tax schedule, while effective in this simulation, 
+may not align with real-world expectations of fairness,
+highlighting the need for additional constraints or objectives in the government agent's reward function. 
+Second, the simulation's scale—limited to four agents and two resources restricts its applicability to more complex economies, 
+scaling to larger populations, as demonstrated in the original EconoJax paper with 100 agents, could reveal additional dynamics. 
+Finally, the reliance on initial skill distributions, such as the Pareto-distributed crafting skills, 
+significantly influenced outcomes, suggesting that real-world calibration of these parameters is crucial for practical relevance.
+
+Future work could address these limitations by incorporating fairness metrics into the government agent's objective, 
+enabling the exploration of progressive tax structures. 
+Scaling the simulation to include more agents, resources, and economic variables could better mimic real-world complexity. 
+Additionally, integrating real economic data to inform skill distributions and other parameters could enhance the model's realism, 
+making it a more robust tool for policy analysis. 
+Extending the framework to account for dynamic skill development or external economic shocks could further enrich the simulation, 
+providing deeper insights into adaptive economic policies.
+
+In conclusion, this project underscores the potential of reinforcement learning to inform economic policy design through simulation. 
+The learned tax policies and agent behaviors highlight the power of data-driven approaches to uncover non-intuitive yet effective strategies, 
+paving the way for more advanced economic modeling and policy experimentation in future research.

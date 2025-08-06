@@ -1,0 +1,30 @@
+# ai-economist==1.7.1
+# gym==0.21
+# tensorflow==1.14
+# ray[rllib]==0.8.4
+# numpy==1.21.0
+# torch==1.6.0
+# stable-baselines3==1.1.0
+
+numpy==2.2.6
+# torch==2.7.0
+tensorboard==2.19.0
+matplotlib==3.10.3
+jax==0.6.0
+jaxlib==0.6.0
+jax[cuda12]==0.6.0
+
+
+# For later use
+equinox==0.12.2
+gymnax==0.0.8
+distrax==0.1.5
+optax==0.2.4
+jax-tqdm==0.4.0
+wandb==0.19.11
+
+
+chex==0.1.89
+scipy==1.15.3
+
+optuna==4.3.0

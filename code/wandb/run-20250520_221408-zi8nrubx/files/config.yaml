@@ -1,0 +1,152 @@
+_wandb:
+    value:
+        cli_version: 0.19.11
+        m: []
+        python_version: 3.11.8
+        t:
+            "1":
+                - 12
+                - 35
+                - 45
+                - 55
+            "2":
+                - 12
+                - 35
+                - 45
+                - 55
+            "3":
+                - 2
+                - 15
+                - 16
+                - 23
+                - 55
+                - 62
+            "4": 3.11.8
+            "5": 0.19.11
+            "8":
+                - 5
+            "12": 0.19.11
+            "13": linux-x86_64
+allow_noop:
+    value: true
+anneal_lr:
+    value: true
+backend:
+    value: gpu
+base_skill_development_multiplier:
+    value: 0
+batch_size:
+    value: 900
+clip_coef:
+    value: 0.23
+clip_coef_vf:
+    value: 10
+coin_per_craft:
+    value: 20
+craft_diff_resources_required:
+    value: 2
+craft_labor_cost:
+    value: 2
+craft_num_resource_required:
+    value: 2
+create_info:
+    value: false
+debug:
+    value: false
+enable_government:
+    value: false
+ent_coef_start_gov:
+    value: 0.15
+ent_coef_start_pop:
+    value: 0.17
+gae_lambda:
+    value: 0.95
+gamma:
+    value: 0.995
+gather_labor_cost:
+    value: 1
+init_craft_skills:
+    value: null
+init_gather_skills:
+    value: null
+insert_agent_ids:
+    value: false
+isoelastic_eta:
+    value: 0.27
+labor_coefficient:
+    value: 1
+learning_rate:
+    value: 0.00048
+max_grad_norm:
+    value: 1
+max_orders_per_agent:
+    value: 15
+max_skill_level:
+    value: 5
+max_steps_in_episode:
+    value: 1000
+name:
+    value: economy_env
+network_size_gov:
+    value:
+        - 128
+        - 128
+network_size_pop_policy:
+    value:
+        - 128
+        - 128
+network_size_pop_value:
+    value:
+        - 128
+        - 128
+num_envs:
+    value: 6
+num_iterations:
+    value: 5555
+num_log_episodes_after_training:
+    value: 10
+num_minibatches:
+    value: 6
+num_population:
+    value: 4
+num_resources:
+    value: 2
+num_steps:
+    value: 150
+possible_trade_prices:
+    value:
+        - 1
+        - 3
+        - 5
+        - 7
+        - 9
+seed:
+    value: 1
+share_policy_nets:
+    value: true
+share_value_nets:
+    value: true
+starting_coin:
+    value: 15
+tax_bracket_cutoffs:
+    value:
+        - 0
+        - 60
+        - 250
+        - 500
+        - 5000
+        - .inf
+tax_period_length:
+    value: 100
+total_timesteps:
+    value: 5000000
+trade_expiry_time:
+    value: 30
+trade_labor_cost:
+    value: 0.05
+trainer_seed:
+    value: 5
+update_epochs:
+    value: 6
+vf_coef:
+    value: 0.3

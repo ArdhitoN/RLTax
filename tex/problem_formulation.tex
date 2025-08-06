@@ -1,0 +1,127 @@
+\section{Problem Definition}
+
+Tax is one tool for a country to reduce inequality. Traditional tax systems are often derived from static models or rely on simplifying assumptions. 
+However, real-world economies are dynamic and complex, featuring uncertain behaviors, heterogeneous agents, and evolving macroeconomic conditions. 
+In this section, we formally define the Markov Decision Process (MDP) underlying the EconoJax simulation environment, which models economic interactions and tax policy optimization. 
+The environment comprises multiple agents: \( n \) population agents and one government agent, each with distinct objectives and action spaces.
+
+\subsection{Multi-Agent MDP Framework}
+The EconoJax environment is modeled as a multi-agent Markov Decision Process (MDP) with the following components:
+\begin{itemize}
+    \item \textbf{Agents}: \( n \) population agents and one government agent.
+    \item \textbf{State Space} \( \mathcal{S} \): Encapsulates all relevant information about the economy at a given time step.
+    \item \textbf{Action Space} \( \mathcal{A} \): The joint action space is the product of individual action spaces for all agents.
+    \item \textbf{Transition Function} \( P \): Defines the probability distribution over next states given the current state and joint actions.
+    \item \textbf{Initial State Distribution} \( p_0 \): Specifies the distribution over initial states.
+    \item \textbf{Reward Functions}: Each agent has its own reward function based on state transitions.
+    \item \textbf{Time Horizon} \( T \): The simulation runs for a fixed number of steps per episode.
+\end{itemize}
+
+\subsection{State Space}
+The state space \( \mathcal{S} \) includes all variables necessary to describe the economy's status. The state \( s \in \mathcal{S} \) is a tuple comprising:
+\begin{itemize}
+    \item \textbf{Inventories}: For each population agent:
+        \begin{itemize}
+            \item \( \text{inventory\_coin} \): Array of shape \( (n,) \), representing coin holdings.
+            \item \( \text{inventory\_labor} \): Array of shape \( (n,) \), representing cumulative labor.
+            \item \( \text{inventory\_resources} \): Array of shape \( (n, m) \), where \( m \) is the number of resource types, representing resource holdings.
+        \end{itemize}
+    \item \textbf{Escrow}: Temporary holdings for trading:
+        \begin{itemize}
+            \item \( \text{escrow\_coin} \): Array of shape \( (n,) \), coins in escrow.
+            \item \( \text{escrow\_resources} \): Array of shape \( (n, m) \), resources in escrow.
+        \end{itemize}
+    \item \textbf{Skills}: Fixed skill levels affecting action effectiveness:
+        \begin{itemize}
+            \item \( \text{skills\_gather\_resources} \): Array of shape \( (n, m) \), skills for gathering resources.
+            \item \( \text{skills\_craft} \): Array of shape \( (n,) \), skills for crafting.
+        \end{itemize}
+    \item \textbf{Market Information}:
+        \begin{itemize}
+            \item \( \text{market\_orders} \): Array of shape \( (e, m, 2, n) \), where \( e \) is the trade expiry time, representing buy and sell orders.
+            \item \( \text{trade\_price\_history} \): Array of shape \( (e, m) \), historical average trade prices.
+        \end{itemize}
+    \item \textbf{Tax Information}:
+        \begin{itemize}
+            \item \( \text{tax\_rates} \): Array of shape \( (b,) \), where \( b \) is the number of tax brackets, representing current tax rates.
+            \item \( \text{start\_year\_inventory\_coin} \): Array of shape \( (n,) \), coin inventory at the start of the tax period.
+            \item \( \text{income\_this\_period\_pre\_tax} \): Array of shape \( (n,) \), income in the current period.
+            \item \( \text{income\_prev\_period\_pre\_tax} \): Array of shape \( (n,) \), income from the previous period.
+            \item \( \text{marginal\_income} \): Array of shape \( (n,) \), marginal income after tax.
+            \item \( \text{net\_tax\_payed\_prev\_period} \): Array of shape \( (n,) \), net tax paid in the previous period.
+        \end{itemize}
+    \item \textbf{Timestep}: \( \text{timestep} \): Scalar integer, the current step within the episode.
+\end{itemize}
+Derived quantities such as utilities (\( \text{utility} \)), productivity, and equality are computed from these variables and included in the state for convenience.
+
+
+\subsection{Action Space}
+The joint action space \( \mathcal{A} \) is the product of individual action spaces:
+\begin{itemize}
+    \item \textbf{Population Agents}: Each agent \( i \) (where \( i = 1, \ldots, n \)) has a discrete action space \( \mathcal{A}_i \) including:
+        \begin{itemize}
+            \item \textit{Trading}: Buying or selling each resource at specified prices (e.g., 1, 3, 5, 7, 9), totaling \( 2 \times m \times p \) actions,
+            where \( p \) is the number of possible prices.
+            \item \textit{Gathering}: Collecting one of \( m \) resources, totaling \( m \) actions.
+            \item \textit{Crafting}: Converting resources into coins, 1 action.
+            \item \textit{No-op} (optional): Doing nothing, 1 action if enabled.
+        \end{itemize}
+        Total actions per agent: \( 2mp + m + 1 + \text{noop} \) (default \( p = 5 \), \( m = 2 \), \( \text{noop} = 1 \), thus 24 actions).
+    \item \textbf{Government Agent}: A multi-discrete action space \( \mathcal{A}_g \), where each dimension corresponds to a tax rate for one of \( b \) 
+    income brackets, with rates in 5\% increments from 0\% to 100\% (21 options per bracket).
+\end{itemize}
+\[
+\mathcal{A} = \mathcal{A}_1 \times \cdots \times \mathcal{A}_n \times \mathcal{A}_g
+\]
+
+\subsection{Transition Function}
+The transition function \( P(s' \mid s, a) \) defines the probability distribution over the next state \( s' \) given the current state \( s \) 
+and joint action \( a \). It includes:
+\begin{itemize}
+    \item \textbf{Deterministic Updates}: Changes to inventories and escrow from gathering, crafting, and trading actions.
+    \item \textbf{Stochastic Elements}: Randomness in resource gathering (based on skills and a uniform random bonus between 0 and 1.1) 
+    and trade matching (random tie-breaking).
+    \item \textbf{Taxation}: Every 100 steps, taxes are collected based on income and redistributed uniformly, with new tax rates applied.
+\end{itemize}
+
+\subsection{Initial State Distribution}
+The initial state distribution \( p_0(s) \) is defined by the environment's reset function:
+\begin{itemize}
+    \item \textbf{Skills}: \( \text{skills\_gather\_resources} \) and \( \text{skills\_craft} \) are initialized from a normal distribution 
+    (mean 1, after shifting and clipping to [0, 5]).
+    \item \textbf{Inventories}: \( \text{inventory\_coin} \) starts at 15 per agent, \( \text{inventory\_labor} \) and \( \text{inventory\_resources} \) at 0.
+    \item \textbf{Escrow and Market}: \( \text{escrow\_coin} \), \( \text{escrow\_resources} \), \( \text{market\_orders} \), 
+    and \( \text{trade\_price\_history} \) start at 0.
+    \item \textbf{Tax Variables}: \( \text{tax\_rates} \) and income-related metrics are initialized to 0, 
+    with \( \text{start\_year\_inventory\_coin} \) at 15.
+    \item \textbf{Timestep}: Starts at 0.
+\end{itemize}
+
+\subsection{Reward Functions}
+Each agent has a distinct reward function based on state transitions:
+\begin{itemize}
+    \item \textbf{Population Agent \( i \)}:
+        \[
+        r_i(s, a, s') = u_i(s') - u_i(s),
+        \]
+        where the utility is:
+        \[
+        u_i(s) = \frac{(C_i)^{1 - \eta} - 1}{1 - \eta} - L_i,
+        \]
+        \( C_i = \text{inventory\_coin}_i + \text{escrow\_coin}_i \) is total coins, \( L_i = \text{inventory\_labor}_i \) is cumulative labor, 
+        and \( \eta = 0.27 \).
+    \item \textbf{Government Agent}:
+        \[
+        r_g(s, a, s') = \text{swf}(s') - \text{swf}(s),
+        \]
+        where the social welfare function is:
+        \[
+        \text{swf}(s) = \text{productivity}(s) \times \text{equality}(s),
+        \]
+        \( \text{productivity}(s) = \frac{1}{n} \sum_{i=1}^n C_i \), and \( \text{equality}(s) = 1 - \text{gini}(C) \), 
+        with \( \text{gini}(C) \) as the Gini coefficient of the coin distribution.
+\end{itemize}
+
+\subsection{Time Horizon}
+The episode length is fixed at \( T = 1000 \) steps. Each agent maximizes the expected discounted sum of rewards with a discount factor set by hyperparameter tuning.
+
